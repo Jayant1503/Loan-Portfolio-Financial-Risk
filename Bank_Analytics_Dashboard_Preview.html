@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bank Loan & Risk Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0A1220;
+    --panel:#0F1A2E;
+    --panel2:#13213B;
+    --border:#1E2E4A;
+    --text:#E7EDF7;
+    --sub:#8A9BC0;
+    --teal:#2FD9C4;
+    --amber:#F2B84B;
+    --coral:#F2665E;
+    --violet:#8E7CF0;
+    --blue:#5B9BFF;
+    --green:#4ADE80;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 600px at 80% -10%, #142544 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Segoe UI',ui-sans-serif,-apple-system,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1300px;margin:0 auto;padding:28px 22px 60px;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:22px;border-bottom:1px solid var(--border);padding-bottom:18px;}
+  .brand-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:6px;}
+  h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;}
+  .subtitle{color:var(--sub);font-size:13px;margin-top:4px;}
+  .asof{color:var(--sub);font-size:12px;text-align:right;}
+  nav{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;}
+  nav button{
+    background:var(--panel);border:1px solid var(--border);color:var(--sub);
+    padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+    transition:.15s;
+  }
+  nav button:hover{color:var(--text);border-color:#33507e;}
+  nav button.active{background:var(--teal);color:#04211d;border-color:var(--teal);}
+  .tab{display:none;}
+  .tab.active{display:block;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
+  @media(max-width:1000px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+  .kpi{
+    background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--border);border-radius:12px;padding:16px 16px 14px;
+    position:relative;overflow:hidden;
+  }
+  .kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent,var(--teal));}
+  .kpi .label{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+  .kpi .value{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:-.01em;}
+  .kpi .delta{font-size:11.5px;margin-top:5px;color:var(--sub);}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+  @media(max-width:1000px){.grid,.grid3{grid-template-columns:1fr;}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;}
+  .card h3{margin:0 0 3px;font-size:14.5px;font-weight:700;}
+  .card .cap{font-size:11.5px;color:var(--sub);margin-bottom:14px;}
+  .card canvas{max-height:280px;}
+  .full{grid-column:1/-1;}
+
+  .foot{color:var(--sub);font-size:11.5px;text-align:center;margin-top:30px;border-top:1px solid var(--border);padding-top:16px;}
+  .tag{display:inline-block;background:#132a24;color:var(--teal);border:1px solid #1e4a40;border-radius:5px;padding:2px 7px;font-size:10.5px;font-weight:700;margin-left:6px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-eyebrow">Bank Loan &amp; Risk Analytics</div>
+      <h1>Retail Lending Command Center</h1>
+      <div class="subtitle">Loans · Payments · Fraud Alerts · Customers · Transactions — 5 branches, 2018–2025</div>
+    </div>
+    <div class="asof">Prototype preview<br>Rebuild instructions in the attached guide</div>
+  </header>
+
+  <nav id="tabs"></nav>
+
+  <div id="panels"></div>
+
+  <div class="foot">Prototype rendered from your 8 uploaded files · Dirty values (e.g. "Actve", "HighAmount", "upi") cleaned for this preview — see Power Query steps in the guide for the production build.</div>
+</div>
+
+<script>
+const DATA = {"kpi": {"total_loan_amount": 90509389932.0, "total_loans": 20000, "active_loans": 12177, "default_loans": 1966, "default_rate": 9.83, "avg_interest_rate": 11.4453, "total_customers": 20000, "avg_credit_score": 700.2147290640394, "total_txn_amount": 9904937347.0, "total_txns": 100000, "total_emi_due": 2108413800.0, "total_paid": 1798138475.0, "collection_rate": 85.28394544752078, "total_fraud_alerts": 8000, "high_risk_alerts": 2244}, "loan_by_type": [{"Loan_Type": "Car Loan", "count": 5049, "amount": 22644087348}, {"Loan_Type": "Education Loan", "count": 4974, "amount": 23433737235}, {"Loan_Type": "Home Loan", "count": 4908, "amount": 22083912372}, {"Loan_Type": "Personal Loan", "count": 5069, "amount": 22347652977}], "loan_by_status": [{"Loan_Status": "Active", "count": 12177}, {"Loan_Status": "Delayed", "count": 2943}, {"Loan_Status": "Closed", "count": 2914}, {"Loan_Status": "Default", "count": 1966}], "loan_by_region": [{"Region": "North", "count": 4058, "amount": 17797514805}, {"Region": "South", "count": 8027, "amount": 38324232093}, {"Region": "West", "count": 7915, "amount": 34387643034}], "loan_by_branch": [{"Branch_Name": "Bangalore", "count": 4032, "amount": 18157098551}, {"Branch_Name": "Chennai", "count": 3995, "amount": 20167133542}, {"Branch_Name": "Delhi", "count": 4058, "amount": 17797514805}, {"Branch_Name": "Mumbai", "count": 3968, "amount": 18131738702}, {"Branch_Name": "Pune", "count": 3947, "amount": 16255904332}], "loan_trend": [{"YearMonth": "2022-01", "count": 637, "amount": 3062712805}, {"YearMonth": "2022-02", "count": 620, "amount": 2749729132}, {"YearMonth": "2022-03", "count": 731, "amount": 3553409610}, {"YearMonth": "2022-04", "count": 658, "amount": 3189399500}, {"YearMonth": "2022-05", "count": 676, "amount": 3228705779}, {"YearMonth": "2022-06", "count": 674, "amount": 2728989878}, {"YearMonth": "2022-07", "count": 691, "amount": 3378383025}, {"YearMonth": "2022-08", "count": 706, "amount": 3566194199}, {"YearMonth": "2022-09", "count": 697, "amount": 3036527753}, {"YearMonth": "2022-10", "count": 700, "amount": 2877640570}, {"YearMonth": "2022-11", "count": 661, "amount": 2907784024}, {"YearMonth": "2022-12", "count": 653, "amount": 2964059338}, {"YearMonth": "2023-01", "count": 672, "amount": 2817565334}, {"YearMonth": "2023-02", "count": 620, "amount": 2603061244}, {"YearMonth": "2023-03", "count": 671, "amount": 2990412921}, {"YearMonth": "2023-04", "count": 652, "amount": 3171820009}, {"YearMonth": "2023-05", "count": 633, "amount": 2985680437}, {"YearMonth": "2023-06", "count": 690, "amount": 2678881828}, {"YearMonth": "2023-07", "count": 643, "amount": 2418404379}, {"YearMonth": "2023-08", "count": 695, "amount": 3185790236}, {"YearMonth": "2023-09", "count": 642, "amount": 2833974949}, {"YearMonth": "2023-10", "count": 698, "amount": 3227948822}, {"YearMonth": "2023-11", "count": 677, "amount": 2581805470}, {"YearMonth": "2023-12", "count": 658, "amount": 3841394018}, {"YearMonth": "2024-01", "count": 651, "amount": 2737590032}, {"YearMonth": "2024-02", "count": 664, "amount": 3471901463}, {"YearMonth": "2024-03", "count": 686, "amount": 2993873671}, {"YearMonth": "2024-04", "count": 681, "amount": 2962130925}, {"YearMonth": "2024-05", "count": 684, "amount": 3183260783}, {"YearMonth": "2024-06", "count": 382, "amount": 1677485066}], "status_by_type": [{"Loan_Type": "Car Loan", "Loan_Status": "Active", "count": 3107}, {"Loan_Type": "Car Loan", "Loan_Status": "Closed", "count": 740}, {"Loan_Type": "Car Loan", "Loan_Status": "Default", "count": 482}, {"Loan_Type": "Car Loan", "Loan_Status": "Delayed", "count": 720}, {"Loan_Type": "Education Loan", "Loan_Status": "Active", "count": 3009}, {"Loan_Type": "Education Loan", "Loan_Status": "Closed", "count": 672}, {"Loan_Type": "Education Loan", "Loan_Status": "Default", "count": 507}, {"Loan_Type": "Education Loan", "Loan_Status": "Delayed", "count": 786}, {"Loan_Type": "Home Loan", "Loan_Status": "Active", "count": 2947}, {"Loan_Type": "Home Loan", "Loan_Status": "Closed", "count": 763}, {"Loan_Type": "Home Loan", "Loan_Status": "Default", "count": 503}, {"Loan_Type": "Home Loan", "Loan_Status": "Delayed", "count": 695}, {"Loan_Type": "Personal Loan", "Loan_Status": "Active", "count": 3114}, {"Loan_Type": "Personal Loan", "Loan_Status": "Closed", "count": 739}, {"Loan_Type": "Personal Loan", "Loan_Status": "Default", "count": 474}, {"Loan_Type": "Personal Loan", "Loan_Status": "Delayed", "count": 742}], "payment_status": [{"Payment_Status": "On-Time", "count": 78479}, {"Payment_Status": "Delayed", "count": 17936}, {"Payment_Status": "Missed", "count": 12049}, {"Payment_Status": "Partial", "count": 12036}], "payment_status_by_type": [{"Loan_Type": "Car Loan", "Payment_Status": "Delayed", "count": 4476}, {"Loan_Type": "Car Loan", "Payment_Status": "Missed", "count": 3095}, {"Loan_Type": "Car Loan", "Payment_Status": "On-Time", "count": 19789}, {"Loan_Type": "Car Loan", "Payment_Status": "Partial", "count": 3071}, {"Loan_Type": "Education Loan", "Payment_Status": "Delayed", "count": 4435}, {"Loan_Type": "Education Loan", "Payment_Status": "Missed", "count": 3054}, {"Loan_Type": "Education Loan", "Payment_Status": "On-Time", "count": 19431}, {"Loan_Type": "Education Loan", "Payment_Status": "Partial", "count": 3049}, {"Loan_Type": "Home Loan", "Payment_Status": "Delayed", "count": 4378}, {"Loan_Type": "Home Loan", "Payment_Status": "Missed", "count": 2906}, {"Loan_Type": "Home Loan", "Payment_Status": "On-Time", "count": 19342}, {"Loan_Type": "Home Loan", "Payment_Status": "Partial", "count": 2946}, {"Loan_Type": "Personal Loan", "Payment_Status": "Delayed", "count": 4647}, {"Loan_Type": "Personal Loan", "Payment_Status": "Missed", "count": 2994}, {"Loan_Type": "Personal Loan", "Payment_Status": "On-Time", "count": 19917}, {"Loan_Type": "Personal Loan", "Payment_Status": "Partial", "count": 2970}], "delay_dist": [{"delay_bucket": "0 (On-time)", "count": 78019}, {"delay_bucket": "1-7", "count": 5122}, {"delay_bucket": "8-15", "count": 5766}, {"delay_bucket": "16-30", "count": 10510}, {"delay_bucket": "31-60", "count": 20385}, {"delay_bucket": "60+", "count": 0}], "collection_trend": [{"YearMonth": "2023-01", "emi": 706746970, "paid": 601508197.0}, {"YearMonth": "2023-03", "emi": 349945479, "paid": 299248347.0}, {"YearMonth": "2023-04", "emi": 350894315, "paid": 299393839.0}, {"YearMonth": "2023-05", "emi": 700827036, "paid": 597988092.0}], "fraud_by_type": [{"Alert_Type": "High Amount", "count": 2829}, {"Alert_Type": "Multiple Transactions", "count": 2638}, {"Alert_Type": "Location Mismatch", "count": 2533}], "fraud_by_risk": [{"Risk_Level": "Medium", "count": 3062}, {"Risk_Level": "Low", "count": 2304}, {"Risk_Level": "High", "count": 2244}], "fraud_trend": [{"YearMonth": "2023-01", "count": 691}, {"YearMonth": "2023-02", "count": 572}, {"YearMonth": "2023-03", "count": 719}, {"YearMonth": "2023-04", "count": 611}, {"YearMonth": "2023-05", "count": 703}, {"YearMonth": "2023-06", "count": 673}, {"YearMonth": "2023-07", "count": 711}, {"YearMonth": "2023-08", "count": 665}, {"YearMonth": "2023-09", "count": 678}, {"YearMonth": "2023-10", "count": 625}, {"YearMonth": "2023-11", "count": 673}, {"YearMonth": "2023-12", "count": 679}], "fraud_type_risk": [{"Alert_Type": "High Amount", "Risk_Level": "High", "count": 767}, {"Alert_Type": "High Amount", "Risk_Level": "Low", "count": 825}, {"Alert_Type": "High Amount", "Risk_Level": "Medium", "count": 1116}, {"Alert_Type": "Location Mismatch", "Risk_Level": "High", "count": 728}, {"Alert_Type": "Location Mismatch", "Risk_Level": "Low", "count": 702}, {"Alert_Type": "Location Mismatch", "Risk_Level": "Medium", "count": 971}, {"Alert_Type": "Multiple Transactions", "Risk_Level": "High", "count": 749}, {"Alert_Type": "Multiple Transactions", "Risk_Level": "Low", "count": 777}, {"Alert_Type": "Multiple Transactions", "Risk_Level": "Medium", "count": 975}], "cust_employment": [{"Employment_Type": "Salaried", "count": 6822}, {"Employment_Type": "Student", "count": 6443}, {"Employment_Type": "Self-Employed", "count": 6431}, {"Employment_Type": "Unknown", "count": 604}], "cust_age": [{"age_bucket": "18-25", "count": 2543}, {"age_bucket": "26-35", "count": 5155}, {"age_bucket": "36-45", "count": 5113}, {"age_bucket": "46-55", "count": 5013}, {"age_bucket": "56-65", "count": 2476}, {"age_bucket": "65+", "count": 0}], "cust_credit": [{"credit_bucket": "Poor(300-579)", "count": 1969}, {"credit_bucket": "Fair(580-669)", "count": 5780}, {"credit_bucket": "Good(670-739)", "count": 5337}, {"credit_bucket": "Very Good(740-799)", "count": 3937}, {"credit_bucket": "Exceptional(800+)", "count": 3277}], "income_by_employment": [{"Employment_Type": "Salaried", "Annual_Income": 1660528.2200234535}, {"Employment_Type": "Self-Employed", "Annual_Income": 1652284.4765977298}, {"Employment_Type": "Student", "Annual_Income": 1647249.2217910911}, {"Employment_Type": "Unknown", "Annual_Income": 1648751.8940397352}], "txn_channel": [{"Channel": "UPI", "count": 33793}, {"Channel": "ATM", "count": 33187}, {"Channel": "CARD", "count": 33020}], "txn_type": [{"Transaction_Type": "Credit", "count": 50137}, {"Transaction_Type": "Debit", "count": 49863}], "txn_trend": [{"YearMonth": "2023-01", "count": 8400, "amount": 833915591}, {"YearMonth": "2023-02", "count": 7597, "amount": 757750283}, {"YearMonth": "2023-03", "count": 8423, "amount": 837568512}, {"YearMonth": "2023-04", "count": 8172, "amount": 811641387}, {"YearMonth": "2023-05", "count": 8507, "amount": 840913155}, {"YearMonth": "2023-06", "count": 8191, "amount": 813446079}, {"YearMonth": "2023-07", "count": 8513, "amount": 836002615}, {"YearMonth": "2023-08", "count": 8382, "amount": 827497446}, {"YearMonth": "2023-09", "count": 8001, "amount": 795347430}, {"YearMonth": "2023-10", "count": 8338, "amount": 824524860}, {"YearMonth": "2023-11", "count": 8171, "amount": 806753692}, {"YearMonth": "2023-12", "count": 8506, "amount": 840159047}, {"YearMonth": "2024-05", "count": 32, "amount": 3142511}, {"YearMonth": "2024-06", "count": 77, "amount": 7546802}, {"YearMonth": "2024-07", "count": 60, "amount": 6324718}, {"YearMonth": "2024-08", "count": 64, "amount": 6150253}, {"YearMonth": "2024-09", "count": 65, "amount": 6670807}, {"YearMonth": "2024-10", "count": 57, "amount": 6161348}, {"YearMonth": "2024-11", "count": 75, "amount": 7489581}, {"YearMonth": "2024-12", "count": 75, "amount": 7322461}, {"YearMonth": "2025-01", "count": 66, "amount": 6598432}, {"YearMonth": "2025-02", "count": 75, "amount": 7249753}, {"YearMonth": "2025-03", "count": 57, "amount": 5209989}, {"YearMonth": "2025-04", "count": 58, "amount": 6048366}, {"YearMonth": "2025-05", "count": 38, "amount": 3502229}]};
+
+const fmtCr = n => '₹' + (n/10000000).toFixed(1) + 'Cr';
+const fmtL = n => '₹' + (n/100000).toFixed(1) + 'L';
+const fmtNum = n => n.toLocaleString('en-IN');
+const fmtPct = n => n.toFixed(1) + '%';
+
+const PALETTE = ['#2FD9C4','#5B9BFF','#F2B84B','#F2665E','#8E7CF0','#4ADE80','#F472B6'];
+
+Chart.defaults.color = '#8A9BC0';
+Chart.defaults.font.family = "'Segoe UI',sans-serif";
+Chart.defaults.borderColor = '#1E2E4A';
+
+function grid(el){ return {grid:{color:'#1E2E4A'}, ticks:{color:'#8A9BC0'}}; }
+
+function kpi(label, value, accent, delta){
+  return `<div class="kpi" style="--accent:${accent}">
+    <div class="label">${label}</div>
+    <div class="value">${value}</div>
+    ${delta ? `<div class="delta">${delta}</div>` : ''}
+  </div>`;
+}
+
+// ---------- OVERVIEW ----------
+function renderOverview(){
+  const k = DATA.kpi;
+  document.getElementById('panel-overview').innerHTML = `
+    <div class="kpi-row">
+      ${kpi('Total Loan Book', fmtCr(k.total_loan_amount), '#2FD9C4', fmtNum(k.total_loans)+' loans disbursed')}
+      ${kpi('Active Loans', fmtNum(k.active_loans), '#5B9BFF', fmtPct(k.active_loans/k.total_loans*100)+' of book')}
+      ${kpi('Default Rate', fmtPct(k.default_rate), '#F2665E', fmtNum(k.default_loans)+' loans in default')}
+      ${kpi('Collection Rate', fmtPct(k.collection_rate), '#4ADE80', fmtCr(k.total_paid)+' collected')}
+      ${kpi('Fraud Alerts', fmtNum(k.total_fraud_alerts), '#F2B84B', fmtNum(k.high_risk_alerts)+' high-risk')}
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Loan Disbursement Trend</h3>
+        <div class="cap">Monthly disbursed amount, ₹ Cr</div>
+        <canvas id="c-trend"></canvas>
+      </div>
+      <div class="card">
+        <h3>Loan Portfolio by Status</h3>
+        <div class="cap">Share of ${fmtNum(k.total_loans)} loans</div>
+        <canvas id="c-status"></canvas>
+      </div>
+      <div class="card">
+        <h3>Loan Book by Region</h3>
+        <div class="cap">Disbursed amount by branch region</div>
+        <canvas id="c-region"></canvas>
+      </div>
+      <div class="card">
+        <h3>Loan Mix by Type</h3>
+        <div class="cap">Count of loans by product</div>
+        <canvas id="c-type"></canvas>
+      </div>
+    </div>`;
+
+  new Chart(document.getElementById('c-trend'), {
+    type:'line',
+    data:{labels:DATA.loan_trend.map(r=>r.YearMonth),
+      datasets:[{label:'Disbursed (₹Cr)', data:DATA.loan_trend.map(r=>r.amount/10000000), borderColor:'#2FD9C4', backgroundColor:'rgba(47,217,196,.12)', fill:true, tension:.35, pointRadius:0}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  new Chart(document.getElementById('c-status'), {
+    type:'doughnut',
+    data:{labels:DATA.loan_by_status.map(r=>r.Loan_Status), datasets:[{data:DATA.loan_by_status.map(r=>r.count), backgroundColor:PALETTE, borderColor:'#0F1A2E', borderWidth:2}]},
+    options:{plugins:{legend:{position:'right',labels:{boxWidth:12,padding:12}}}}
+  });
+
+  new Chart(document.getElementById('c-region'), {
+    type:'bar',
+    data:{labels:DATA.loan_by_region.map(r=>r.Region), datasets:[{label:'Amount (₹Cr)', data:DATA.loan_by_region.map(r=>r.amount/10000000), backgroundColor:'#5B9BFF', borderRadius:6}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  new Chart(document.getElementById('c-type'), {
+    type:'bar',
+    data:{labels:DATA.loan_by_type.map(r=>r.Loan_Type), datasets:[{label:'Loans', data:DATA.loan_by_type.map(r=>r.count), backgroundColor:'#8E7CF0', borderRadius:6}]},
+    options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+}
+
+// ---------- LOANS ----------
+function renderLoans(){
+  document.getElementById('panel-loans').innerHTML = `
+    <div class="grid">
+      <div class="card">
+        <h3>Loan Amount by Branch</h3>
+        <div class="cap">Total disbursed, ₹ Cr</div>
+        <canvas id="l-branch"></canvas>
+      </div>
+      <div class="card">
+        <h3>Status Mix within Loan Type</h3>
+        <div class="cap">Stacked count by product</div>
+        <canvas id="l-statustype"></canvas>
+      </div>
+    </div>
+    <div class="card full">
+      <h3>Loan Type Snapshot</h3>
+      <div class="cap">Risk category comes from Loan_Type_Master</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="color:#8A9BC0;text-align:left;border-bottom:1px solid #1E2E4A;">
+          <th style="padding:8px 6px;">Loan Type</th><th style="padding:8px 6px;">Loans</th><th style="padding:8px 6px;">Total Amount</th><th style="padding:8px 6px;">Avg Ticket</th>
+        </tr></thead>
+        <tbody id="loan-table"></tbody>
+      </table>
+    </div>`;
+
+  new Chart(document.getElementById('l-branch'), {
+    type:'bar',
+    data:{labels:DATA.loan_by_branch.map(r=>r.Branch_Name), datasets:[{label:'₹Cr', data:DATA.loan_by_branch.map(r=>r.amount/10000000), backgroundColor:'#2FD9C4', borderRadius:6}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  const types = [...new Set(DATA.status_by_type.map(r=>r.Loan_Type))];
+  const statuses = [...new Set(DATA.status_by_type.map(r=>r.Loan_Status))];
+  const stDatasets = statuses.map((s,i)=>({
+    label:s,
+    data:types.map(t=>{const f=DATA.status_by_type.find(r=>r.Loan_Type===t&&r.Loan_Status===s);return f?f.count:0;}),
+    backgroundColor:PALETTE[i%PALETTE.length]
+  }));
+  new Chart(document.getElementById('l-statustype'), {
+    type:'bar',
+    data:{labels:types, datasets:stDatasets},
+    options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}, scales:{x:{stacked:true,...grid()},y:{stacked:true,...grid()}}}
+  });
+
+  const tbody = document.getElementById('loan-table');
+  DATA.loan_by_type.forEach(r=>{
+    tbody.innerHTML += `<tr style="border-bottom:1px solid #16233c;">
+      <td style="padding:9px 6px;font-weight:600;">${r.Loan_Type}</td>
+      <td style="padding:9px 6px;">${fmtNum(r.count)}</td>
+      <td style="padding:9px 6px;">${fmtCr(r.amount)}</td>
+      <td style="padding:9px 6px;">${fmtL(r.amount/r.count)}</td>
+    </tr>`;
+  });
+}
+
+// ---------- PAYMENTS ----------
+function renderPayments(){
+  const k = DATA.kpi;
+  document.getElementById('panel-payments').innerHTML = `
+    <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);">
+      ${kpi('EMI Due', fmtCr(k.total_emi_due), '#5B9BFF')}
+      ${kpi('Amount Collected', fmtCr(k.total_paid), '#4ADE80')}
+      ${kpi('Collection Rate', fmtPct(k.collection_rate), '#2FD9C4')}
+      ${kpi('Shortfall', fmtCr(k.total_emi_due-k.total_paid), '#F2665E')}
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Payment Status Mix</h3>
+        <div class="cap">Across 120,500 scheduled payments</div>
+        <canvas id="p-status"></canvas>
+      </div>
+      <div class="card">
+        <h3>Days Delayed Distribution</h3>
+        <div class="cap">Buckets of payment delay</div>
+        <canvas id="p-delay"></canvas>
+      </div>
+      <div class="card full">
+        <h3>EMI Due vs Collected — Monthly Trend</h3>
+        <div class="cap">₹ Cr</div>
+        <canvas id="p-trend"></canvas>
+      </div>
+    </div>`;
+
+  new Chart(document.getElementById('p-status'), {
+    type:'doughnut',
+    data:{labels:DATA.payment_status.map(r=>r.Payment_Status), datasets:[{data:DATA.payment_status.map(r=>r.count), backgroundColor:['#4ADE80','#F2B84B','#F2665E','#8E7CF0'], borderColor:'#0F1A2E', borderWidth:2}]},
+    options:{plugins:{legend:{position:'right',labels:{boxWidth:12}}}}
+  });
+
+  new Chart(document.getElementById('p-delay'), {
+    type:'bar',
+    data:{labels:DATA.delay_dist.map(r=>r.delay_bucket), datasets:[{data:DATA.delay_dist.map(r=>r.count), backgroundColor:'#F2665E', borderRadius:6}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  new Chart(document.getElementById('p-trend'), {
+    type:'line',
+    data:{labels:DATA.collection_trend.map(r=>r.YearMonth),
+      datasets:[
+        {label:'EMI Due', data:DATA.collection_trend.map(r=>r.emi/10000000), borderColor:'#5B9BFF', backgroundColor:'transparent', tension:.3, pointRadius:0},
+        {label:'Collected', data:DATA.collection_trend.map(r=>r.paid/10000000), borderColor:'#4ADE80', backgroundColor:'rgba(74,222,128,.1)', fill:true, tension:.3, pointRadius:0}
+      ]},
+    options:{plugins:{legend:{position:'bottom'}}, scales:{x:grid(),y:grid()}}
+  });
+}
+
+// ---------- FRAUD ----------
+function renderFraud(){
+  const k = DATA.kpi;
+  document.getElementById('panel-fraud').innerHTML = `
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+      ${kpi('Total Alerts', fmtNum(k.total_fraud_alerts), '#F2665E')}
+      ${kpi('High Risk', fmtNum(k.high_risk_alerts), '#F2B84B', fmtPct(k.high_risk_alerts/k.total_fraud_alerts*100)+' of alerts')}
+      ${kpi('Alert Rate', fmtPct(k.total_fraud_alerts/k.total_customers*100), '#8E7CF0', 'alerts per customer base')}
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Alerts by Type</h3>
+        <canvas id="f-type"></canvas>
+      </div>
+      <div class="card">
+        <h3>Alerts by Risk Level</h3>
+        <canvas id="f-risk"></canvas>
+      </div>
+      <div class="card full">
+        <h3>Fraud Alert Trend</h3>
+        <div class="cap">Monthly alert volume</div>
+        <canvas id="f-trend"></canvas>
+      </div>
+    </div>`;
+
+  new Chart(document.getElementById('f-type'), {
+    type:'bar',
+    data:{labels:DATA.fraud_by_type.map(r=>r.Alert_Type), datasets:[{data:DATA.fraud_by_type.map(r=>r.count), backgroundColor:'#F2665E', borderRadius:6}]},
+    options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  new Chart(document.getElementById('f-risk'), {
+    type:'doughnut',
+    data:{labels:DATA.fraud_by_risk.map(r=>r.Risk_Level), datasets:[{data:DATA.fraud_by_risk.map(r=>r.count), backgroundColor:['#F2665E','#F2B84B','#4ADE80'], borderColor:'#0F1A2E', borderWidth:2}]},
+    options:{plugins:{legend:{position:'right',labels:{boxWidth:12}}}}
+  });
+
+  new Chart(document.getElementById('f-trend'), {
+    type:'line',
+    data:{labels:DATA.fraud_trend.map(r=>r.YearMonth), datasets:[{data:DATA.fraud_trend.map(r=>r.count), borderColor:'#F2665E', backgroundColor:'rgba(242,102,94,.12)', fill:true, tension:.35, pointRadius:0}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+}
+
+// ---------- CUSTOMERS ----------
+function renderCustomers(){
+  const k = DATA.kpi;
+  document.getElementById('panel-customers').innerHTML = `
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+      ${kpi('Total Customers', fmtNum(k.total_customers), '#5B9BFF')}
+      ${kpi('Avg Credit Score', k.avg_credit_score.toFixed(0), '#4ADE80')}
+      ${kpi('Total Transactions', fmtNum(k.total_txns), '#2FD9C4', fmtCr(k.total_txn_amount)+' value')}
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Employment Type</h3>
+        <canvas id="cu-emp"></canvas>
+      </div>
+      <div class="card">
+        <h3>Age Distribution</h3>
+        <canvas id="cu-age"></canvas>
+      </div>
+      <div class="card">
+        <h3>Credit Score Bands</h3>
+        <canvas id="cu-credit"></canvas>
+      </div>
+      <div class="card">
+        <h3>Transaction Channel Mix</h3>
+        <canvas id="cu-channel"></canvas>
+      </div>
+    </div>`;
+
+  new Chart(document.getElementById('cu-emp'), {
+    type:'doughnut',
+    data:{labels:DATA.cust_employment.map(r=>r.Employment_Type), datasets:[{data:DATA.cust_employment.map(r=>r.count), backgroundColor:PALETTE, borderColor:'#0F1A2E', borderWidth:2}]},
+    options:{plugins:{legend:{position:'right',labels:{boxWidth:12}}}}
+  });
+
+  new Chart(document.getElementById('cu-age'), {
+    type:'bar',
+    data:{labels:DATA.cust_age.map(r=>r.age_bucket), datasets:[{data:DATA.cust_age.map(r=>r.count), backgroundColor:'#5B9BFF', borderRadius:6}]},
+    options:{plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  new Chart(document.getElementById('cu-credit'), {
+    type:'bar',
+    data:{labels:DATA.cust_credit.map(r=>r.credit_bucket), datasets:[{data:DATA.cust_credit.map(r=>r.count), backgroundColor:'#8E7CF0', borderRadius:6}]},
+    options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:grid(),y:grid()}}
+  });
+
+  new Chart(document.getElementById('cu-channel'), {
+    type:'doughnut',
+    data:{labels:DATA.txn_channel.map(r=>r.Channel), datasets:[{data:DATA.txn_channel.map(r=>r.count), backgroundColor:['#2FD9C4','#F2B84B','#5B9BFF'], borderColor:'#0F1A2E', borderWidth:2}]},
+    options:{plugins:{legend:{position:'right',labels:{boxWidth:12}}}}
+  });
+}
+
+// ---------- TAB WIRING ----------
+const TABS = [
+  {id:'overview', label:'Overview', render:renderOverview},
+  {id:'loans', label:'Loan Portfolio', render:renderLoans},
+  {id:'payments', label:'Payments & Collections', render:renderPayments},
+  {id:'fraud', label:'Fraud & Risk', render:renderFraud},
+  {id:'customers', label:'Customers & Transactions', render:renderCustomers},
+];
+
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+const rendered = {};
+
+TABS.forEach((t,i)=>{
+  const btn = document.createElement('button');
+  btn.textContent = t.label;
+  btn.className = i===0 ? 'active':'';
+  btn.onclick = ()=>{
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+t.id).classList.add('active');
+    if(!rendered[t.id]){ t.render(); rendered[t.id]=true; }
+  };
+  tabsEl.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'tab' + (i===0?' active':'');
+  panel.id = 'panel-'+t.id;
+  panelsEl.appendChild(panel);
+});
+
+renderOverview();
+rendered.overview = true;
+</script>
+</body>
+</html>
